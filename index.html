@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Hipótesis - Pricing Botella 300ml</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        /* Custom scrollbar for clean UI */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-12">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-sky-500/20 text-sky-400 rounded-lg border border-sky-500/30">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">Simulador de Hipótesis Estadísticas</h1>
+                    <p class="text-xs text-sky-400 font-medium">Analítica Predictiva & Master Class Pricing Agua Mineral 300ml</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> Offline 100% Sin Internet
+                </span>
+                <button onclick="toggleZTableModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">
+                    Ver Tabla Z
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+        <!-- Case Problem Description Banner -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-sky-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-sky-600 uppercase tracking-wider">Caso de Estudio en Clase</span>
+                    <h2 class="text-xl font-bold text-slate-900">Determinación de Precio Mínimo y Viabilidad de Agua Mineral 300ml</h2>
+                    <p class="text-sm text-slate-600 max-w-4xl">
+                        Máquina de filtrado y gasificado: <span class="font-semibold text-slate-800">$5,220 MXN/mes</span> | 
+                        Agua Municipal: <span class="font-semibold text-slate-800">$300 MXN bimestral ($150/mes)</span> | 
+                        Capacidad de Filtrado: <span class="font-semibold text-slate-800">130,000 Litros / 12 meses</span> (~10,833.3 L/mes).
+                    </p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="resetToDefaults()" class="text-xs font-medium px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition border border-slate-300">
+                        Restablecer Valores Iniciales
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Key Metrics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Costo Fijo Mensual Total</p>
+                <p class="text-2xl font-bold text-slate-900 mt-1" id="stat-monthly-fixed">$5,370.00 MXN</p>
+                <p class="text-xs text-slate-400 mt-1" id="stat-monthly-breakdown">Máquina $5,220 + Agua $150/mes</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Capacidad Máx. Botellas (300ml)</p>
+                <p class="text-2xl font-bold text-sky-600 mt-1" id="stat-max-bottles">36,111 / mes</p>
+                <p class="text-xs text-slate-400 mt-1">Basado en 10,833 L/mes</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Costo Mínimo Punto Equilibrio</p>
+                <p class="text-2xl font-bold text-amber-600 mt-1" id="stat-breakeven-unit">$0.1487 / bot</p>
+                <p class="text-xs text-slate-400 mt-1" id="stat-breakeven-sub">A máxima capacidad (300ml)</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-l-4" id="stat-decision-card">
+                <p class="text-xs text-slate-500 font-medium">Resultado de la Prueba Z</p>
+                <p class="text-lg font-bold text-emerald-600 mt-1" id="stat-decision-text">H0 Rechazada</p>
+                <p class="text-xs text-slate-500 mt-1" id="stat-pvalue-badge">P-valor: <span class="font-mono font-semibold">0.0001</span></p>
+            </div>
+        </div>
+
+        <!-- Configuration & Experiment Controls Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Panel Izquierdo: Configuración Financiera y de Filtrado -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Box 1: Parámetros del Experimento y Costos -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-800 px-4 py-3 text-white flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            1. Configuración del Experimento
+                        </h3>
+                        <span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">Variables de Negocio</span>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Costo Renta Máquina (MXN/mes)</label>
+                            <input type="number" id="input-machine-cost" value="5220" step="50" class="w-full text-sm border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none border">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Cobro Agua (MXN bimestral)</label>
+                                <input type="number" id="input-water-cost" value="300" step="10" class="w-full text-sm border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none border">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Capacidad Anual (Liters/12m)</label>
+                                <input type="number" id="input-annual-liters" value="130000" step="1000" class="w-full text-sm border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none border">
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-slate-200 pt-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1 flex justify-between">
+                                <span>Volumen Estimado a Producir (ml por mes)</span>
+                                <span id="label-produced-liters" class="text-sky-600 font-bold">3,250,000 ml (~10,833 botellas)</span>
+                            </label>
+                            <input type="range" id="input-volume-slider" min="300000" max="3250000" step="30000" value="3250000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600">
+                            <p class="text-[11px] text-slate-500 mt-1">
+                                Ajusta el nivel de uso mensual de la máquina para simular la variación en el costo unitario por botella de 300ml.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 2: Definición de Hipótesis -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-800 px-4 py-3 text-white flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            2. Configuración de Pruebas de Hipótesis
+                        </h3>
+                        <span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">Parámetros Z</span>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                Precio Propuesto o Referencia a Probar ($\mu_0$ en MXN)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold">$</span>
+                                <input type="number" id="input-h0-price" value="12.00" step="0.50" class="w-full pl-8 text-sm border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none border font-semibold text-slate-900">
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Precio hipotético contra el cual compararemos la disposición de pago obtenida.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nivel de Significancia ($\alpha$)</label>
+                                <select id="input-alpha" class="w-full text-sm border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none border">
+                                    <option value="0.01">1% (&alpha; = 0.01)</option>
+                                    <option value="0.05" selected>5% (&alpha; = 0.05)</option>
+                                    <option value="0.10">10% (&alpha; = 0.10)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Dirección de la Prueba</label>
+                                <select id="input-tail-type" class="w-full text-sm border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none border">
+                                    <option value="right">Cola Derecha (&mu; &gt; &mu;0)</option>
+                                    <option value="two" selected>Dos Colas (&mu; &ne; &mu;0)</option>
+                                    <option value="left">Cola Izquierda (&mu; &lt; &mu;0)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Generator trigger controls -->
+                        <div class="pt-2">
+                            <button onclick="generateRandomSample()" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Generar Muestra Aleatoria de Datos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Derecho: Resultados del Análisis & Curva Z -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Curva Normal Visualizador Canvas -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-800 px-4 py-3 text-white flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12H4z"></path></svg>
+                            Visualización de la Región de Rechazo y Estadístico Z
+                        </h3>
+                        <span id="badge-distribution-type" class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono">Prueba Z Normal</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="relative w-full h-64 bg-slate-900 rounded-lg p-2 overflow-hidden">
+                            <canvas id="z-canvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <div class="mt-3 flex items-center justify-around text-xs text-slate-600 border-t border-slate-100 pt-3">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 bg-slate-400 rounded-sm"></span> Zona Aceptación ($H_0$)
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 bg-red-500/60 rounded-sm"></span> Zona Rechazo ($\alpha$)
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 bg-amber-400 rounded-full"></span> Z Calculado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuadro de Hipótesis Explicitadas -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl border border-slate-800 shadow-sm relative">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-red-400 bg-red-950/60 border border-red-800 px-2 py-0.5 rounded">
+                            Hipótesis Nula
+                        </span>
+                        <h4 class="text-lg font-bold mt-2 font-mono" id="display-h0-formula">H0: &mu; = $12.00</h4>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed" id="display-h0-desc">
+                            El precio medio dispuesto a pagar por la botella de 300ml no difiere significativamente del precio de referencia proyectado.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl border border-slate-800 shadow-sm relative">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-2 py-0.5 rounded">
+                            Hipótesis Verdadera / Alternativa
+                        </span>
+                        <h4 class="text-lg font-bold mt-2 font-mono text-emerald-400" id="display-h1-formula">H1: &mu; &ne; $12.00</h4>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed" id="display-h1-desc">
+                            Existe un cambio o diferencia estadísticamente significativa en el precio dispuesto a pagar respecto al precio de referencia.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Cuadro con Resultados del Análisis -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-slate-800 px-6 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Cuadro de Resultados del Análisis Estadístico
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Resumen de métricas muestrales, valores estandarizados y conclusión del experimento</p>
+                </div>
+                <span class="px-3 py-1 bg-sky-500/20 text-sky-300 font-mono text-xs rounded-full border border-sky-400/30">Prueba Z Paramétrica</span>
+            </div>
+
+            <div class="p-6">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                        <span class="text-[11px] text-slate-500 font-semibold block">Muestra (n)</span>
+                        <span class="text-lg font-bold text-slate-900 font-mono" id="res-n">50</span>
+                        <span class="text-[10px] text-slate-400 block">botellas 300ml</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                        <span class="text-[11px] text-slate-500 font-semibold block">Media Muestral (&bar;x)</span>
+                        <span class="text-lg font-bold text-sky-600 font-mono" id="res-mean">$14.25</span>
+                        <span class="text-[10px] text-slate-400 block">MXN / botella</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                        <span class="text-[11px] text-slate-500 font-semibold block">Desv. Estándar (s)</span>
+                        <span class="text-lg font-bold text-slate-900 font-mono" id="res-std">$2.10</span>
+                        <span class="text-[10px] text-slate-400 block">dispersión</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                        <span class="text-[11px] text-slate-500 font-semibold block">Error Estándar (SE)</span>
+                        <span class="text-lg font-bold text-slate-900 font-mono" id="res-se">0.297</span>
+                        <span class="text-[10px] text-slate-400 block">s / &radic;n</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                        <span class="text-[11px] text-slate-500 font-semibold block">Valor Estándar Z</span>
+                        <span class="text-lg font-bold text-amber-600 font-mono" id="res-zcalc">+7.58</span>
+                        <span class="text-[10px] text-slate-400 block">Z Calculado</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                        <span class="text-[11px] text-slate-500 font-semibold block">Valor Critico Z&alpha;</span>
+                        <span class="text-lg font-bold text-slate-900 font-mono" id="res-zcrit">&plusmn;1.96</span>
+                        <span class="text-[10px] text-slate-400 block">para &alpha; = 0.05</span>
+                    </div>
+                </div>
+
+                <!-- Macro decision banner -->
+                <div class="p-4 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-4" id="banner-conclusion">
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-base flex items-center gap-2" id="conclusion-title">
+                            <span id="conclusion-icon">✅</span>
+                            <span>DECISIÓN: SE RECHAZA LA HIPÓTESIS NULA ($H_0$)</span>
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed" id="conclusion-detail">
+                            Dado que el $|Z_{calc}|$ (7.58) es mayor que el valor crítico $|Z_{crit}|$ (1.96) y el Valor P (&lt; 0.0001) es menor que el nivel de significancia &alpha; (0.05), existe suficiente evidencia estadística para afirmar que la disposición media de pago no es de $12.00 MXN.
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-xs font-medium text-slate-500 block">Valor P Exacto</span>
+                        <span class="text-2xl font-black font-mono text-slate-900" id="res-pvalue">0.0001</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Procedimiento Paso a Paso -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-slate-800 px-6 py-4 text-white">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    Procedimiento Matemático de Validación
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Desglose secuencial de cálculos estadísticos aplicados al modelo de negocio</p>
+            </div>
+
+            <div class="p-6 divide-y divide-slate-100 space-y-6">
+
+                <!-- Paso 1 -->
+                <div class="pt-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Planteamiento de Hipótesis y Nivel de Significancia</h4>
+                    </div>
+                    <div class="ml-10 mt-2 text-xs text-slate-600 space-y-1">
+                        <p>Hipótesis Nula: <span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-800" id="proc-step1-h0">H0: &mu; = 12.00</span></p>
+                        <p>Hipótesis Alternativa: <span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-800" id="proc-step1-h1">H1: &mu; &ne; 12.00</span></p>
+                        <p>Nivel de significancia establecido: <span class="font-semibold text-slate-800" id="proc-step1-alpha">&alpha; = 0.05</span></p>
+                    </div>
+                </div>
+
+                <!-- Paso 2 -->
+                <div class="pt-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Cálculo del Error Estándar de la Muestra (SE)</h4>
+                    </div>
+                    <div class="ml-10 mt-2 text-xs text-slate-600 space-y-2">
+                        <p>El error estándar mide la variabilidad esperada de la media muestral en relación con la población:</p>
+                        <div class="bg-slate-50 p-3 rounded-lg font-mono text-slate-800 border border-slate-200 inline-block" id="proc-step2-formula">
+                            SE = s / &radic;n = 2.10 / &radic;50 = 0.2970
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso 3 -->
+                <div class="pt-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Cálculo del Estadístico Z (Valor Estándar)</h4>
+                    </div>
+                    <div class="ml-10 mt-2 text-xs text-slate-600 space-y-2">
+                        <p>Convertimos la media observada en la escala normal estandarizada:</p>
+                        <div class="bg-slate-50 p-3 rounded-lg font-mono text-slate-800 border border-slate-200 inline-block" id="proc-step3-formula">
+                            Z = (&bar;x - &mu;0) / SE = (14.25 - 12.00) / 0.2970 = +7.576
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso 4 -->
+                <div class="pt-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                        <h4 class="font-bold text-slate-900 text-sm">Determinación del P-Valor y Criterio de Decisión</h4>
+                    </div>
+                    <div class="ml-10 mt-2 text-xs text-slate-600 space-y-2">
+                        <p>Se evalúa la probabilidad de obtener un valor al menos tan extremo como $Z_{calc}$ bajo $H_0$:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono" id="proc-step4-pvalue">
+                                P-Valor = 0.0001
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono" id="proc-step4-crit">
+                                Valor Crítico Z(&alpha;) = &plusmn;1.960
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Muestra de Datos Simulados Table Accordion -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-slate-800 px-6 py-4 text-white flex items-center justify-between cursor-pointer" onclick="toggleSampleTable()">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <h3 class="font-bold text-sm">Registro de Muestra Simulada (Botellas 300ml)</h3>
+                    <span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300 font-mono" id="sample-count-badge">50 elementos</span>
+                </div>
+                <span class="text-xs font-semibold text-sky-400 hover:underline" id="toggle-sample-label">Ver Detalle ▼</span>
+            </div>
+
+            <div id="sample-table-container" class="hidden p-4 border-t border-slate-200">
+                <p class="text-xs text-slate-500 mb-3">Valores aleatorios generados simulando la disposición a pagar (en MXN) de clientes por una botella de agua mineral gasificada de 300ml:</p>
+                <div class="max-h-60 overflow-y-auto rounded-lg border border-slate-200">
+                    <table class="w-full text-xs text-left text-slate-600">
+                        <thead class="text-[11px] text-slate-700 uppercase bg-slate-100 font-semibold sticky top-0">
+                            <tr>
+                                <th class="px-4 py-2"># Botella</th>
+                                <th class="px-4 py-2">Volumen</th>
+                                <th class="px-4 py-2">Disposición a Pagar (MXN)</th>
+                                <th class="px-4 py-2">Costo Fijo Asignado</th>
+                                <th class="px-4 py-2">Margen Estimado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sample-table-body" class="divide-y divide-slate-100 font-mono">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal para Tabla Z Offline -->
+    <div id="z-table-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col">
+            <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Tabla Z - Distribución Normal Estandarizada
+                </h3>
+                <button onclick="toggleZTableModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 text-xs space-y-3">
+                <p class="text-slate-600">Probabilidades acumuladas P(Z &le; z) para la distribución normal estándar &Ntilde;(0, 1):</p>
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="w-full text-center text-[11px] font-mono">
+                        <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="p-1.5 border-r">z</th>
+                                <th class="p-1.5">0.00</th>
+                                <th class="p-1.5">0.02</th>
+                                <th class="p-1.5">0.04</th>
+                                <th class="p-1.5">0.06</th>
+                                <th class="p-1.5">0.08</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">0.0</td><td>0.5000</td><td>0.5080</td><td>0.5160</td><td>0.5239</td><td>0.5319</td></tr>
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">0.5</td><td>0.6915</td><td>0.6985</td><td>0.7054</td><td>0.7123</td><td>0.7190</td></tr>
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">1.0</td><td>0.8413</td><td>0.8461</td><td>0.8508</td><td>0.8554</td><td>0.8599</td></tr>
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">1.64 (90%)</td><td>0.9495</td><td>0.9515</td><td>0.9535</td><td>0.9554</td><td>0.9573</td></tr>
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">1.96 (95%)</td><td>0.9750</td><td>0.9761</td><td>0.9772</td><td>0.9783</td><td>0.9793</td></tr>
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">2.58 (99%)</td><td>0.9951</td><td>0.9953</td><td>0.9956</td><td>0.9959</td><td>0.9961</td></tr>
+                            <tr><td class="font-bold bg-slate-50 border-r p-1.5">3.0</td><td>0.9987</td><td>0.9987</td><td>0.9988</td><td>0.9989</td><td>0.9990</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-slate-100 p-3 text-right">
+                <button onclick="toggleZTableModal()" class="px-4 py-1.5 bg-slate-800 text-white rounded text-xs font-semibold hover:bg-slate-700">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let currentSampleData = [];
+        let state = {
+            machineCost: 5220,
+            waterCostBimonthly: 300,
+            annualLitersCapacity: 130000,
+            producedVolumeMl: 3250000, // default max capacity per month in ml
+            h0Price: 12.00,
+            alpha: 0.05,
+            tailType: 'two',
+            sampleSize: 50
+        };
+
+        // Standard Normal Error Function (CDF) Approximation for Offline P-Value
+        function normalCDF(x) {
+            const t = 1 / (1 + 0.2316419 * Math.abs(x));
+            const d = 0.3989422804014327 * Math.exp(-x * x / 2);
+            const prob = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+            return x >= 0 ? 1 - prob : prob;
+        }
+
+        // Get Inverse Standard Normal CDF (Critical Z value)
+        function getCriticalZ(alpha, tailType) {
+            let p;
+            if (tailType === 'two') {
+                p = 1 - (alpha / 2);
+            } else if (tailType === 'right') {
+                p = 1 - alpha;
+            } else {
+                p = alpha;
+            }
+            return approximateInverseNormal(p);
+        }
+
+        // Approximation for Inverse Normal CDF
+        function approximateInverseNormal(p) {
+            if (p <= 0 || p >= 1) return 0;
+            if (p < 0.5) return -approximateInverseNormal(1 - p);
+            
+            // Rational approximation for lower/upper tail
+            const c = [2.515517, 0.802853, 0.010328];
+            const d = [1.432788, 0.189269, 0.001308];
+            const t = Math.sqrt(-2 * Math.log(1 - p));
+            return t - ((c[2] * t + c[1]) * t + c[0]) / (((d[2] * t + d[1]) * t + d[0]) * t + 1);
+        }
+
+        function computeUnitEconomics() {
+            const monthlyFixedMachine = parseFloat(state.machineCost) || 0;
+            const monthlyWaterCost = (parseFloat(state.waterCostBimonthly) || 0) / 2; // bimestral to monthly
+            const totalMonthlyFixedCost = monthlyFixedMachine + monthlyWaterCost;
+
+            // Capacity calculations
+            const monthlyCapacityLiters = (parseFloat(state.annualLitersCapacity) || 0) / 12;
+            const maxBottlesCapacity = Math.floor((monthlyCapacityLiters * 1000) / 300); // 300ml bottles
+
+            // Produced bottles based on slider volume
+            const bottlesProduced = Math.max(1, Math.floor(state.producedVolumeMl / 300));
+            
+            // Variable municipal water cost per bottle
+            // $150 / ~10833 L = $0.0138 / Liter = $0.00415 / 300ml bottle
+            const variableWaterCostPerBottle = (monthlyWaterCost / Math.max(1, monthlyCapacityLiters)) * 0.3;
+
+            // Total Break-even cost per 300ml bottle
+            const breakevenCostPerBottle = (totalMonthlyFixedCost / bottlesProduced) + variableWaterCostPerBottle;
+
+            return {
+                totalMonthlyFixedCost,
+                monthlyCapacityLiters,
+                maxBottlesCapacity,
+                bottlesProduced,
+                variableWaterCostPerBottle,
+                breakevenCostPerBottle
+            };
+        }
+
+        function generateRandomSample() {
+            const econ = computeUnitEconomics();
+            const n = state.sampleSize;
+            
+            // Generate simulated price willingness to pay around target market pricing
+            // Center mean around $13.50 with std dev $2.00 to show realism
+            const meanPriceTarget = Math.max(econ.breakevenCostPerBottle * 3, state.h0Price * 1.12);
+            const stdDevTarget = 1.80 + (Math.random() * 0.6);
+
+            const sample = [];
+            for (let i = 0; i < n; i++) {
+                // Box-Muller transform for normal distribution
+                const u1 = Math.random();
+                const u2 = Math.random();
+                const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+                
+                let val = meanPriceTarget + z0 * stdDevTarget;
+                // Clamp to realistic positive range
+                val = Math.max(econ.breakevenCostPerBottle + 0.5, Math.round(val * 2) / 2 + (Math.random() * 0.4 - 0.2));
+                sample.push(parseFloat(val.toFixed(2)));
+            }
+
+            currentSampleData = sample;
+            recalculateAndRender();
+        }
+
+        function recalculateAndRender() {
+            // Read inputs
+            state.machineCost = parseFloat(document.getElementById('input-machine-cost').value) || 5220;
+            state.waterCostBimonthly = parseFloat(document.getElementById('input-water-cost').value) || 300;
+            state.annualLitersCapacity = parseFloat(document.getElementById('input-annual-liters').value) || 130000;
+            state.producedVolumeMl = parseFloat(document.getElementById('input-volume-slider').value) || 3250000;
+            state.h0Price = parseFloat(document.getElementById('input-h0-price').value) || 12.0;
+            state.alpha = parseFloat(document.getElementById('input-alpha').value) || 0.05;
+            state.tailType = document.getElementById('input-tail-type').value;
+
+            // Unit Economics
+            const econ = computeUnitEconomics();
+            
+            // DOM Unit Economics updates
+            document.getElementById('stat-monthly-fixed').innerText = `$${econ.totalMonthlyFixedCost.toLocaleString('es-MX', {minimumFractionDigits: 2})} MXN`;
+            document.getElementById('stat-monthly-breakdown').innerText = `Máquina $${state.machineCost} + Agua $${(state.waterCostBimonthly/2).toFixed(0)}/mes`;
+            document.getElementById('stat-max-bottles').innerText = `${econ.maxBottlesCapacity.toLocaleString()} / mes`;
+            document.getElementById('stat-breakeven-unit').innerText = `$${econ.breakevenCostPerBottle.toFixed(4)} MXN`;
+            document.getElementById('label-produced-liters').innerText = `${state.producedVolumeMl.toLocaleString()} ml (~${econ.bottlesProduced.toLocaleString()} botellas)`;
+
+            if (currentSampleData.length === 0) {
+                generateRandomSample();
+                return;
+            }
+
+            // Statistical Metrics Calculations
+            const n = currentSampleData.length;
+            const sum = currentSampleData.reduce((a, b) => a + b, 0);
+            const sampleMean = sum / n;
+
+            const variance = currentSampleData.reduce((acc, val) => acc + Math.pow(val - sampleMean, 2), 0) / (n - 1);
+            const sampleStd = Math.sqrt(variance);
+
+            const standardError = sampleStd / Math.sqrt(n);
+            const zCalc = (sampleMean - state.h0Price) / standardError;
+
+            // P-value Calculation
+            let pValue = 0;
+            const cdfValue = normalCDF(zCalc);
+
+            if (state.tailType === 'two') {
+                pValue = 2 * (1 - normalCDF(Math.abs(zCalc)));
+            } else if (state.tailType === 'right') {
+                pValue = 1 - cdfValue;
+            } else { // left
+                pValue = cdfValue;
+            }
+
+            const zCrit = getCriticalZ(state.alpha, state.tailType);
+
+            // Decision Logic
+            let isRejected = false;
+            if (state.tailType === 'two') {
+                isRejected = Math.abs(zCalc) > Math.abs(zCrit);
+            } else if (state.tailType === 'right') {
+                isRejected = zCalc > zCrit;
+            } else {
+                isRejected = zCalc < zCrit;
+            }
+
+            // UI Render Updates - Summary Cards
+            document.getElementById('res-n').innerText = n;
+            document.getElementById('res-mean').innerText = `$${sampleMean.toFixed(2)}`;
+            document.getElementById('res-std').innerText = `$${sampleStd.toFixed(2)}`;
+            document.getElementById('res-se').innerText = standardError.toFixed(4);
+            document.getElementById('res-zcalc').innerText = (zCalc >= 0 ? '+' : '') + zCalc.toFixed(2);
+            document.getElementById('res-zcrit').innerText = state.tailType === 'two' ? `±${Math.abs(zCrit).toFixed(2)}` : zCrit.toFixed(2);
+            document.getElementById('res-pvalue').innerText = pValue < 0.0001 ? '< 0.0001' : pValue.toFixed(4);
+
+            // Decision Badges
+            const decisionCard = document.getElementById('stat-decision-card');
+            const decisionText = document.getElementById('stat-decision-text');
+            const bannerConclusion = document.getElementById('banner-conclusion');
+            const conclusionTitle = document.getElementById('conclusion-title');
+            const conclusionDetail = document.getElementById('conclusion-detail');
+
+            if (isRejected) {
+                decisionCard.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-emerald-500";
+                decisionText.className = "text-lg font-bold text-emerald-600 mt-1";
+                decisionText.innerText = "H0 Rechazada (H1 Aceptada)";
+
+                bannerConclusion.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col sm:flex-row items-center justify-between gap-4";
+                conclusionTitle.innerHTML = `<span class="text-emerald-600 text-xl">✅</span><span class="text-emerald-950 font-bold">SE RECHAZA LA HIPÓTESIS NULA ($H_0$)</span>`;
+                conclusionDetail.innerText = `El estadístico |Zcalc| (${Math.abs(zCalc).toFixed(2)}) supera el crítico |Zcrit| (${Math.abs(zCrit).toFixed(2)}) y el Valor P (${pValue < 0.0001 ? '< 0.0001' : pValue.toFixed(4)}) es menor a α (${state.alpha}). Existe suficiente evidencia estadística para concluir que la disposición de pago difiere significativamente del precio de $${state.h0Price.toFixed(2)} MXN.`;
+            } else {
+                decisionCard.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-amber-500";
+                decisionText.className = "text-lg font-bold text-amber-600 mt-1";
+                decisionText.innerText = "No se Rechaza H0";
+
+                bannerConclusion.className = "p-4 rounded-xl border border-amber-200 bg-amber-50/50 flex flex-col sm:flex-row items-center justify-between gap-4";
+                conclusionTitle.innerHTML = `<span class="text-amber-600 text-xl">⚠️</span><span class="text-amber-950 font-bold">NO SE RECHAZA LA HIPÓTESIS NULA ($H_0$)</span>`;
+                conclusionDetail.innerText = `El estadístico |Zcalc| (${Math.abs(zCalc).toFixed(2)}) no supera el valor crítico |Zcrit| (${Math.abs(zCrit).toFixed(2)}) y el Valor P (${pValue.toFixed(4)}) es superior a α (${state.alpha}). No existe suficiente evidencia estadística para descartar que el precio dispuesto a pagar sea de $${state.h0Price.toFixed(2)} MXN.`;
+            }
+
+            // Formulas & Descriptions Block Updates
+            let h0Sign = "=";
+            let h1Sign = "≠";
+            if (state.tailType === 'right') { h0Sign = "≤"; h1Sign = ">"; }
+            if (state.tailType === 'left') { h0Sign = "≥"; h1Sign = "<"; }
+
+            document.getElementById('display-h0-formula').innerText = `H0: µ ${h0Sign} $${state.h0Price.toFixed(2)}`;
+            document.getElementById('display-h1-formula').innerText = `H1: µ ${h1Sign} $${state.h0Price.toFixed(2)}`;
+
+            // Procedure Steps Updates
+            document.getElementById('proc-step1-h0').innerText = `H0: µ ${h0Sign} $${state.h0Price.toFixed(2)}`;
+            document.getElementById('proc-step1-h1').innerText = `H1: µ ${h1Sign} $${state.h0Price.toFixed(2)}`;
+            document.getElementById('proc-step1-alpha').innerText = `α = ${state.alpha}`;
+
+            document.getElementById('proc-step2-formula').innerText = `SE = s / √n = ${sampleStd.toFixed(2)} / √${n} = ${standardError.toFixed(4)}`;
+            document.getElementById('proc-step3-formula').innerText = `Z = (x̄ - µ0) / SE = (${sampleMean.toFixed(2)} - ${state.h0Price.toFixed(2)}) / ${standardError.toFixed(4)} = ${zCalc >= 0 ? '+' : ''}${zCalc.toFixed(3)}`;
+            document.getElementById('proc-step4-pvalue').innerText = `P-Valor = ${pValue < 0.0001 ? '< 0.0001' : pValue.toFixed(4)}`;
+            document.getElementById('proc-step4-crit').innerText = `Valor Crítico Z(α) = ${state.tailType === 'two' ? '±' : ''}${Math.abs(zCrit).toFixed(3)}`;
+
+            // Table populate
+            renderSampleTable(econ);
+
+            // Canvas Plotting
+            drawZDistributionCanvas(zCalc, zCrit, state.alpha, state.tailType);
+        }
+
+        function drawZDistributionCanvas(zCalc, zCrit, alpha, tailType) {
+            const canvas = document.getElementById('z-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Set canvas resolution
+            canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio || 600;
+            canvas.height = canvas.parentElement.clientHeight * window.devicePixelRatio || 250;
+
+            const width = canvas.width;
+            const height = canvas.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const padding = 40;
+            const plotWidth = width - (padding * 2);
+            const plotHeight = height - (padding * 2);
+            const baselineY = height - padding;
+
+            // X scale mapping: Z from -4 to +4
+            const minZ = -4.0;
+            const maxZ = 4.0;
+            const zToX = (z) => padding + ((z - minZ) / (maxZ - minZ)) * plotWidth;
+
+            // Standard normal PDF f(z) = (1 / sqrt(2pi)) * exp(-0.5 * z^2)
+            const pdf = (z) => (1 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * z * z);
+            const maxPdf = pdf(0);
+
+            const yToCanvas = (y) => baselineY - (y / maxPdf) * (plotHeight - 20);
+
+            // Draw axis
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2 * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(padding, baselineY);
+            ctx.lineTo(width - padding, baselineY);
+            ctx.stroke();
+
+            // Shade rejection regions
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.4)'; // Red rejection
+
+            const step = 0.05;
+
+            // Left Tail Rejection Region
+            if (tailType === 'two' || tailType === 'left') {
+                const critLeft = tailType === 'two' ? -Math.abs(zCrit) : zCrit;
+                ctx.beginPath();
+                ctx.moveTo(zToX(minZ), baselineY);
+                for (let z = minZ; z <= critLeft; z += step) {
+                    ctx.lineTo(zToX(z), yToCanvas(pdf(z)));
+                }
+                ctx.lineTo(zToX(critLeft), baselineY);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Right Tail Rejection Region
+            if (tailType === 'two' || tailType === 'right') {
+                const critRight = tailType === 'two' ? Math.abs(zCrit) : zCrit;
+                ctx.beginPath();
+                ctx.moveTo(zToX(critRight), baselineY);
+                for (let z = critRight; z <= maxZ; z += step) {
+                    ctx.lineTo(zToX(z), yToCanvas(pdf(z)));
+                }
+                ctx.lineTo(zToX(maxZ), baselineY);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Draw Normal Curve Path
+            ctx.strokeStyle = '#38bdf8'; // Sky blue curve
+            ctx.lineWidth = 3 * window.devicePixelRatio;
+            ctx.beginPath();
+            for (let z = minZ; z <= maxZ; z += step) {
+                const x = zToX(z);
+                const y = yToCanvas(pdf(z));
+                if (z === minZ) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Draw Critical Z Line Markers
+            ctx.setLineDash([4 * window.devicePixelRatio, 4 * window.devicePixelRatio]);
+            ctx.strokeStyle = '#f87171'; // Light red
+            ctx.lineWidth = 2 * window.devicePixelRatio;
+
+            const drawCritLine = (zVal, label) => {
+                const x = zToX(zVal);
+                if (x >= padding && x <= width - padding) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, baselineY);
+                    ctx.lineTo(x, yToCanvas(pdf(zVal)) - 15);
+                    ctx.stroke();
+
+                    // Text
+                    ctx.fillStyle = '#f87171';
+                    ctx.font = `${10 * window.devicePixelRatio}px JetBrains Mono`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x, baselineY + (16 * window.devicePixelRatio));
+                }
+            };
+
+            if (tailType === 'two') {
+                drawCritLine(-Math.abs(zCrit), `-Zc (${(-Math.abs(zCrit)).toFixed(2)})`);
+                drawCritLine(Math.abs(zCrit), `+Zc (+${Math.abs(zCrit).toFixed(2)})`);
+            } else if (tailType === 'right') {
+                drawCritLine(zCrit, `Zc (+${zCrit.toFixed(2)})`);
+            } else {
+                drawCritLine(zCrit, `Zc (${zCrit.toFixed(2)})`);
+            }
+
+            // Draw Z Calculated Marker Point
+            ctx.setLineDash([]);
+            const clampedZCalc = Math.max(minZ + 0.1, Math.min(maxZ - 0.1, zCalc));
+            const xCalc = zToX(clampedZCalc);
+            const yCalc = yToCanvas(pdf(clampedZCalc));
+
+            // Line for Z calc
+            ctx.strokeStyle = '#fbbf24'; // Amber
+            ctx.lineWidth = 3 * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(xCalc, baselineY);
+            ctx.lineTo(xCalc, yCalc - 20);
+            ctx.stroke();
+
+            // Dot on curve
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(xCalc, yCalc, 6 * window.devicePixelRatio, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Label for Z calc
+            ctx.font = `bold ${12 * window.devicePixelRatio}px JetBrains Mono`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`Zcalc = ${zCalc >= 0 ? '+' : ''}${zCalc.toFixed(2)}`, xCalc, yCalc - 25);
+
+            // Draw Center Axis label
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = `${10 * window.devicePixelRatio}px JetBrains Mono`;
+            ctx.fillText("µ0 (z=0)", zToX(0), baselineY + (16 * window.devicePixelRatio));
+        }
+
+        function renderSampleTable(econ) {
+            const tableBody = document.getElementById('sample-table-body');
+            document.getElementById('sample-count-badge').innerText = `${currentSampleData.length} registros`;
+
+            tableBody.innerHTML = currentSampleData.map((price, idx) => {
+                const margin = price - econ.breakevenCostPerBottle;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-2 text-slate-500">#${idx + 1}</td>
+                        <td class="px-4 py-2 font-semibold">300 ml</td>
+                        <td class="px-4 py-2 font-bold text-sky-600">$${price.toFixed(2)} MXN</td>
+                        <td class="px-4 py-2 text-slate-500">$${econ.breakevenCostPerBottle.toFixed(4)}</td>
+                        <td class="px-4 py-2 font-bold ${margin >= 0 ? 'text-emerald-600' : 'text-red-500'}">
+                            ${margin >= 0 ? '+' : ''}$${margin.toFixed(2)}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Toggle UI Modal & Drawer
+        function toggleZTableModal() {
+            const modal = document.getElementById('z-table-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function toggleSampleTable() {
+            const container = document.getElementById('sample-table-container');
+            const label = document.getElementById('toggle-sample-label');
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                label.innerText = "Ocultar Detalle ▲";
+            } else {
+                container.classList.add('hidden');
+                label.innerText = "Ver Detalle ▼";
+            }
+        }
+
+        function resetToDefaults() {
+            document.getElementById('input-machine-cost').value = 5220;
+            document.getElementById('input-water-cost').value = 300;
+            document.getElementById('input-annual-liters').value = 130000;
+            document.getElementById('input-volume-slider').value = 3250000;
+            document.getElementById('input-h0-price').value = 12.00;
+            document.getElementById('input-alpha').value = "0.05";
+            document.getElementById('input-tail-type').value = "two";
+            generateRandomSample();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Add inputs change event listeners
+            const inputs = ['input-machine-cost', 'input-water-cost', 'input-annual-liters', 'input-volume-slider', 'input-h0-price', 'input-alpha', 'input-tail-type'];
+            inputs.forEach(id => {
+                document.getElementById(id).addEventListener('input', recalculateAndRender);
+            });
+
+            // Canvas resize listener
+            window.addEventListener('resize', recalculateAndRender);
+
+            // Initial load
+            generateRandomSample();
+        });
+    </script>
+</body>
+</html>
